@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orçamento de Instalação de Cabeamento de Rede</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1341a8;
+      --accent: #0ea5e9;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card-border: #e2e8f0;
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: #1e293b;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      padding: 2rem 0 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .app-header h1 { font-weight: 700; font-size: 1.8rem; margin-bottom: .25rem; }
+    .app-header p  { opacity: .85; margin: 0; font-size: .95rem; }
+
+    /* ── Section cards ── */
+    .section-card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .section-header {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--card-border);
+      padding: .85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .section-header i  { font-size: 1.2rem; color: var(--primary); }
+    .section-header h2 { font-size: 1rem; font-weight: 600; margin: 0; }
+    .section-body { padding: 1.25rem; }
+
+    /* ── Tables ── */
+    .budget-table { font-size: .9rem; }
+    .budget-table thead th {
+      background: #f1f5f9;
+      font-weight: 600;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-color: var(--card-border);
+      padding: .55rem .75rem;
+    }
+    .budget-table td { vertical-align: middle; border-color: #f1f5f9; padding: .45rem .6rem; }
+    .budget-table tbody tr:hover { background: #f8fafc; }
+    .budget-table input, .budget-table select {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: .3rem .55rem;
+      font-size: .88rem;
+      width: 100%;
+    }
+    .budget-table input:focus, .budget-table select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+    }
+    .col-subtotal { font-weight: 600; color: var(--primary); white-space: nowrap; }
+
+    /* ── Buttons ── */
+    .btn-add-row {
+      font-size: .82rem;
+      padding: .35rem .8rem;
+      border-radius: 6px;
+    }
+    .btn-remove {
+      border: none;
+      background: none;
+      color: var(--danger);
+      cursor: pointer;
+      padding: .2rem .4rem;
+      border-radius: 4px;
+      line-height: 1;
+    }
+    .btn-remove:hover { background: #fee2e2; }
+
+    /* ── Project Info ── */
+    .project-info label { font-weight: 600; font-size: .85rem; margin-bottom: .25rem; }
+    .project-info .form-control { border-color: var(--card-border); border-radius: 8px; font-size: .9rem; }
+
+    /* ── Summary ── */
+    .summary-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+    .summary-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; color: #93c5fd; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .55rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { font-size: .9rem; opacity: .8; }
+    .summary-value { font-weight: 600; font-size: .95rem; }
+    .summary-total-row { padding: 1rem 0 0; margin-top: .5rem; }
+    .summary-total-label { font-size: 1.05rem; font-weight: 700; color: #93c5fd; }
+    .summary-total-value { font-size: 1.6rem; font-weight: 800; color: #4ade80; }
+
+    .margin-control { display: flex; align-items: center; gap: .6rem; }
+    .margin-control input[type=range] { flex: 1; accent-color: var(--primary); }
+    .margin-control .badge-val { background: var(--primary); color: #fff; border-radius: 20px; padding: .2rem .7rem; font-size: .82rem; font-weight: 600; min-width: 46px; text-align: center; }
+
+    /* ── Action buttons ── */
+    .action-bar { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .btn-print  { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: .6rem 1.4rem; font-weight: 600; font-size: .9rem; cursor: pointer; }
+    .btn-print:hover  { background: var(--primary-dark); color: #fff; }
+    .btn-clear  { background: #fff; color: var(--danger); border: 1px solid var(--danger); border-radius: 8px; padding: .6rem 1.4rem; font-weight: 600; font-size: .9rem; cursor: pointer; }
+    .btn-clear:hover  { background: #fee2e2; }
+
+    /* ── Print ── */
+    @media print {
+      body { background: #fff; }
+      .app-header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .no-print { display: none !important; }
+      .section-card { box-shadow: none; border: 1px solid #ddd; }
+      .summary-card { background: #1e3a5f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .btn-remove { display: none; }
+      .budget-table input, .budget-table select { border: none; background: transparent; }
+    }
+
+    /* ── Misc ── */
+    .cat-badge {
+      font-size: .72rem;
+      padding: .2rem .5rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .empty-row td { text-align: center; color: #94a3b8; font-size: .85rem; padding: 1.2rem; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HEADER ══════════════ -->
+<header class="app-header">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 mb-1">
+      <i class="bi bi-ethernet fs-2"></i>
+      <div>
+        <h1>Orçamento de Cabeamento de Rede</h1>
+        <p>Calculadora para instalação de infraestrutura de rede empresarial</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container pb-4">
+
+  <!-- ══════════════ INFORMAÇÕES DO PROJETO ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-file-earmark-text"></i>
+      <h2>Informações do Projeto</h2>
+    </div>
+    <div class="section-body project-info">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label>Empresa / Cliente</label>
+          <input type="text" id="proj-cliente" class="form-control" placeholder="Nome do cliente" />
+        </div>
+        <div class="col-md-4">
+          <label>Responsável Técnico</label>
+          <input type="text" id="proj-tecnico" class="form-control" placeholder="Nome do técnico" />
+        </div>
+        <div class="col-md-2">
+          <label>Data do Orçamento</label>
+          <input type="date" id="proj-data" class="form-control" />
+        </div>
+        <div class="col-md-2">
+          <label>Validade (dias)</label>
+          <input type="number" id="proj-validade" class="form-control" value="30" min="1" />
+        </div>
+        <div class="col-12">
+          <label>Descrição / Escopo do Projeto</label>
+          <textarea id="proj-descricao" class="form-control" rows="2" placeholder="Descreva o projeto, localização, pavimentos, etc."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ 1. CABEAMENTO ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-diagram-3"></i>
+      <h2>1. Cabeamento Estruturado</h2>
+    </div>
+    <div class="section-body">
+      <div class="table-responsive">
+        <table class="table budget-table" id="tbl-cabo">
+          <thead>
+            <tr>
+              <th style="min-width:180px">Tipo de Cabo</th>
+              <th style="min-width:120px">Descrição / Uso</th>
+              <th style="width:90px">Qtd (m)</th>
+              <th style="width:110px">Preço/m (R$)</th>
+              <th style="width:130px">Subtotal (R$)</th>
+              <th class="no-print" style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody id="body-cabo">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+      <button class="btn btn-outline-primary btn-add-row no-print" onclick="addRow('cabo')">
+        <i class="bi bi-plus-circle me-1"></i>Adicionar cabo
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ 2. PONTOS DE REDE ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-plug"></i>
+      <h2>2. Pontos de Rede e Conectores</h2>
+    </div>
+    <div class="section-body">
+      <div class="table-responsive">
+        <table class="table budget-table" id="tbl-ponto">
+          <thead>
+            <tr>
+              <th style="min-width:200px">Item</th>
+              <th style="min-width:100px">Especificação</th>
+              <th style="width:90px">Qtd</th>
+              <th style="width:120px">Preço Unit. (R$)</th>
+              <th style="width:130px">Subtotal (R$)</th>
+              <th class="no-print" style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody id="body-ponto"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-outline-primary btn-add-row no-print" onclick="addRow('ponto')">
+        <i class="bi bi-plus-circle me-1"></i>Adicionar item
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ 3. INFRAESTRUTURA ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-hdd-rack"></i>
+      <h2>3. Infraestrutura (Rack, Patch Panel, Switches)</h2>
+    </div>
+    <div class="section-body">
+      <div class="table-responsive">
+        <table class="table budget-table" id="tbl-infra">
+          <thead>
+            <tr>
+              <th style="min-width:200px">Equipamento</th>
+              <th style="min-width:120px">Modelo / Descrição</th>
+              <th style="width:80px">Qtd</th>
+              <th style="width:120px">Preço Unit. (R$)</th>
+              <th style="width:130px">Subtotal (R$)</th>
+              <th class="no-print" style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody id="body-infra"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-outline-primary btn-add-row no-print" onclick="addRow('infra')">
+        <i class="bi bi-plus-circle me-1"></i>Adicionar equipamento
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ 4. INFRAESTRUTURA FÍSICA ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-tools"></i>
+      <h2>4. Material de Infraestrutura Física (Calhas, Conduítes, Fixação)</h2>
+    </div>
+    <div class="section-body">
+      <div class="table-responsive">
+        <table class="table budget-table" id="tbl-mat">
+          <thead>
+            <tr>
+              <th style="min-width:200px">Material</th>
+              <th style="min-width:100px">Especificação</th>
+              <th style="width:90px">Qtd</th>
+              <th style="width:80px">Unid.</th>
+              <th style="width:120px">Preço Unit. (R$)</th>
+              <th style="width:130px">Subtotal (R$)</th>
+              <th class="no-print" style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody id="body-mat"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-outline-primary btn-add-row no-print" onclick="addRow('mat')">
+        <i class="bi bi-plus-circle me-1"></i>Adicionar material
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ 5. MÃO DE OBRA ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-person-gear"></i>
+      <h2>5. Mão de Obra e Serviços</h2>
+    </div>
+    <div class="section-body">
+      <div class="table-responsive">
+        <table class="table budget-table" id="tbl-mdo">
+          <thead>
+            <tr>
+              <th style="min-width:200px">Serviço</th>
+              <th style="min-width:100px">Descrição</th>
+              <th style="width:80px">Qtd</th>
+              <th style="width:90px">Unid.</th>
+              <th style="width:120px">Valor Unit. (R$)</th>
+              <th style="width:130px">Subtotal (R$)</th>
+              <th class="no-print" style="width:50px"></th>
+            </tr>
+          </thead>
+          <tbody id="body-mdo"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-outline-primary btn-add-row no-print" onclick="addRow('mdo')">
+        <i class="bi bi-plus-circle me-1"></i>Adicionar serviço
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MARGEM / IMPOSTOS ══════════════ -->
+  <div class="section-card">
+    <div class="section-header">
+      <i class="bi bi-percent"></i>
+      <h2>Margem de Lucro e Impostos</h2>
+    </div>
+    <div class="section-body">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <label class="fw-semibold mb-2" style="font-size:.9rem">
+            Margem de Lucro: <span id="lbl-margem">20</span>%
+          </label>
+          <div class="margin-control">
+            <input type="range" id="sl-margem" min="0" max="100" value="20" oninput="onMargem(this.value)" />
+            <span class="badge-val" id="badge-margem">20%</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="fw-semibold mb-2" style="font-size:.9rem">
+            Impostos / Encargos: <span id="lbl-imposto">12</span>%
+          </label>
+          <div class="margin-control">
+            <input type="range" id="sl-imposto" min="0" max="50" value="12" oninput="onImposto(this.value)" />
+            <span class="badge-val" id="badge-imposto">12%</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <label class="fw-semibold mb-1" style="font-size:.9rem">Desconto (%)</label>
+          <input type="number" id="inp-desconto" class="form-control" value="0" min="0" max="100" step="0.1" oninput="recalc()" style="max-width:160px" />
+        </div>
+        <div class="col-md-6">
+          <label class="fw-semibold mb-1" style="font-size:.9rem">Observações do Orçamento</label>
+          <textarea id="inp-obs" class="form-control" rows="2" placeholder="Condições de pagamento, prazo de entrega, garantia..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESUMO FINANCEIRO ══════════════ -->
+  <div class="summary-card">
+    <h3><i class="bi bi-calculator me-2"></i>Resumo Financeiro</h3>
+    <div class="summary-row">
+      <span class="summary-label">Cabeamento estruturado</span>
+      <span class="summary-value" id="sum-cabo">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Pontos de rede e conectores</span>
+      <span class="summary-value" id="sum-ponto">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Infraestrutura (rack / switches)</span>
+      <span class="summary-value" id="sum-infra">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Material de infraestrutura física</span>
+      <span class="summary-value" id="sum-mat">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Mão de obra e serviços</span>
+      <span class="summary-value" id="sum-mdo">R$ 0,00</span>
+    </div>
+    <div class="summary-row" style="border-top:1px solid rgba(255,255,255,.25);margin-top:.5rem;padding-top:.8rem">
+      <span class="summary-label">Subtotal dos materiais e serviços</span>
+      <span class="summary-value" id="sum-subtotal">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Margem de lucro (<span id="pct-margem">20</span>%)</span>
+      <span class="summary-value" id="sum-margem">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Impostos / encargos (<span id="pct-imposto">12</span>%)</span>
+      <span class="summary-value" id="sum-imposto">R$ 0,00</span>
+    </div>
+    <div class="summary-row">
+      <span class="summary-label">Desconto (<span id="pct-desconto">0</span>%)</span>
+      <span class="summary-value" style="color:#f87171" id="sum-desconto">- R$ 0,00</span>
+    </div>
+    <div class="summary-row summary-total-row">
+      <span class="summary-total-label"><i class="bi bi-cash-coin me-2"></i>TOTAL GERAL DO ORÇAMENTO</span>
+      <span class="summary-total-value" id="sum-total">R$ 0,00</span>
+    </div>
+  </div>
+
+  <!-- ══════════════ BOTÕES DE AÇÃO ══════════════ -->
+  <div class="action-bar no-print">
+    <button class="btn-print" onclick="window.print()">
+      <i class="bi bi-printer me-2"></i>Imprimir / Exportar PDF
+    </button>
+    <button class="btn-clear" onclick="clearAll()">
+      <i class="bi bi-trash me-2"></i>Limpar tudo
+    </button>
+  </div>
+
+</div><!-- /container -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ================================================================
+   DATA DEFINITIONS
+================================================================ */
+const CABO_TYPES = [
+  'Cat5e UTP',
+  'Cat6 UTP',
+  'Cat6 FTP',
+  'Cat6A UTP',
+  'Cat6A STP',
+  'Cat7 STP',
+  'Cat8 STP',
+  'Fibra Óptica Multimodo (MM)',
+  'Fibra Óptica Monomodo (SM)',
+  'Par Trançado Externo (outdoor)',
+  'Cabo Coaxial RG6',
+  'Outro',
+];
+
+const DEFAULT_PRICES = {
+  cabo:  { 'Cat5e UTP': 2.5, 'Cat6 UTP': 4.5, 'Cat6 FTP': 5.5, 'Cat6A UTP': 8.0, 'Cat6A STP': 9.5, 'Cat7 STP': 12.0, 'Cat8 STP': 18.0, 'Fibra Óptica Multimodo (MM)': 5.0, 'Fibra Óptica Monomodo (SM)': 6.5, 'Par Trançado Externo (outdoor)': 6.0, 'Cabo Coaxial RG6': 3.5, 'Outro': 0 },
+};
+
+const PONTO_ITEMS = [
+  { nome: 'Tomada RJ45 Cat6 simples (keystone + placa)', preco: 22 },
+  { nome: 'Tomada RJ45 Cat6 dupla (2× keystone + placa)', preco: 38 },
+  { nome: 'Keystone Cat6 (avulso)', preco: 9 },
+  { nome: 'Placa/Espelho 1 porta', preco: 8 },
+  { nome: 'Placa/Espelho 2 portas', preco: 10 },
+  { nome: 'Conector RJ45 Cat6 (macho) — cx 100 un', preco: 65 },
+  { nome: 'Conector RJ45 Cat5e (macho) — cx 100 un', preco: 40 },
+  { nome: 'Tampa cega', preco: 4 },
+  { nome: 'Caixa de embutir 4×2"', preco: 6 },
+  { nome: 'Conector LC duplex (fibra)', preco: 25 },
+  { nome: 'Conector SC duplex (fibra)', preco: 20 },
+  { nome: 'Outro', preco: 0 },
+];
+
+const INFRA_ITEMS = [
+  { nome: 'Patch Panel Cat6 24 portas', preco: 190 },
+  { nome: 'Patch Panel Cat6 48 portas', preco: 340 },
+  { nome: 'Patch Panel Cat6A 24 portas', preco: 380 },
+  { nome: 'Patch Panel Fibra 12 portas (SC/LC)', preco: 280 },
+  { nome: 'Rack 9U fechado (de mesa)', preco: 390 },
+  { nome: 'Rack 12U fechado', preco: 580 },
+  { nome: 'Rack 20U fechado', preco: 980 },
+  { nome: 'Rack 24U fechado', preco: 1200 },
+  { nome: 'Rack 42U fechado', preco: 2800 },
+  { nome: 'Organizador de cabos 1U horizontal', preco: 38 },
+  { nome: 'Organizador de cabos 2U horizontal', preco: 55 },
+  { nome: 'Bandeja fixa 1U', preco: 65 },
+  { nome: 'Switch 8 portas Giga (não gerenciável)', preco: 220 },
+  { nome: 'Switch 16 portas Giga (não gerenciável)', preco: 380 },
+  { nome: 'Switch 24 portas Giga (não gerenciável)', preco: 550 },
+  { nome: 'Switch 24 portas Giga (gerenciável)', preco: 1200 },
+  { nome: 'Switch 48 portas Giga (gerenciável)', preco: 2400 },
+  { nome: 'Switch 24 portas PoE+ (não gerenciável)', preco: 900 },
+  { nome: 'Switch 24 portas PoE+ (gerenciável)', preco: 1800 },
+  { nome: 'Access Point Wi-Fi 6 (indoor)', preco: 750 },
+  { nome: 'Access Point Wi-Fi 6 (outdoor)', preco: 1100 },
+  { nome: 'Nobreak / UPS 1500VA', preco: 1400 },
+  { nome: 'Outro', preco: 0 },
+];
+
+const MAT_ITEMS = [
+  { nome: 'Calha plástica 20×10 mm (barra 2 m)', unid: 'barra', preco: 8 },
+  { nome: 'Calha plástica 40×25 mm (barra 2 m)', unid: 'barra', preco: 14 },
+  { nome: 'Calha plástica 60×40 mm (barra 2 m)', unid: 'barra', preco: 22 },
+  { nome: 'Calha metálica perfurada 100×50 mm (barra 3 m)', unid: 'barra', preco: 48 },
+  { nome: 'Conduíte flexível 20 mm (rolo 25 m)', unid: 'rolo', preco: 45 },
+  { nome: 'Conduíte flexível 32 mm (rolo 25 m)', unid: 'rolo', preco: 70 },
+  { nome: 'Conduíte rígido PVC 20 mm (barra 3 m)', unid: 'barra', preco: 7 },
+  { nome: 'Conduíte rígido PVC 32 mm (barra 3 m)', unid: 'barra', preco: 12 },
+  { nome: 'Eletroduto galvanizado 1" (barra 3 m)', unid: 'barra', preco: 35 },
+  { nome: 'Abraçadeira nylon (pacote 100 un)', unid: 'pct', preco: 9 },
+  { nome: 'Parafuso + bucha 5×30 (pacote 50 un)', unid: 'pct', preco: 12 },
+  { nome: 'Rolo de etiqueta para cabos', unid: 'rolo', preco: 28 },
+  { nome: 'Fita isolante (rolo)', unid: 'rolo', preco: 5 },
+  { nome: 'Patch cord Cat6 0,5 m', unid: 'un', preco: 12 },
+  { nome: 'Patch cord Cat6 1,0 m', unid: 'un', preco: 14 },
+  { nome: 'Patch cord Cat6 2,0 m', unid: 'un', preco: 18 },
+  { nome: 'Patch cord Cat6 3,0 m', unid: 'un', preco: 22 },
+  { nome: 'Patch cord fibra LC-LC 3 m', unid: 'un', preco: 45 },
+  { nome: 'Outro', unid: 'un', preco: 0 },
+];
+
+const MDO_ITEMS = [
+  { nome: 'Passagem de cabo em calha/sancas (por ponto)', unid: 'ponto', preco: 60 },
+  { nome: 'Passagem de cabo em conduíte (por ponto)', unid: 'ponto', preco: 90 },
+  { nome: 'Passagem de cabo em laje/parede (por ponto)', unid: 'ponto', preco: 130 },
+  { nome: 'Passagem de cabo externo (por ponto)', unid: 'ponto', preco: 180 },
+  { nome: 'Terminação de tomada/keystone (por ponto)', unid: 'ponto', preco: 20 },
+  { nome: 'Certificação Cat6 (por link)', unid: 'link', preco: 35 },
+  { nome: 'Certificação Cat6A (por link)', unid: 'link', preco: 50 },
+  { nome: 'Montagem de patch panel (por porta)', unid: 'porta', preco: 15 },
+  { nome: 'Montagem e organização de rack', unid: 'rack', preco: 350 },
+  { nome: 'Instalação de switch', unid: 'un', preco: 120 },
+  { nome: 'Instalação de access point', unid: 'un', preco: 150 },
+  { nome: 'Abertura de parede / passagem de bucha (por ponto)', unid: 'ponto', preco: 40 },
+  { nome: 'Instalação de calha (por metro)', unid: 'm', preco: 18 },
+  { nome: 'Instalação de conduíte/eletroduto (por metro)', unid: 'm', preco: 25 },
+  { nome: 'Diária técnico de rede', unid: 'dia', preco: 550 },
+  { nome: 'Hora técnica', unid: 'h', preco: 95 },
+  { nome: 'Projeto técnico / documentação', unid: 'serv.', preco: 800 },
+  { nome: 'Outro', unid: 'un', preco: 0 },
+];
+
+/* ================================================================
+   TABLE MANAGEMENT
+================================================================ */
+let rowId = 0;
+
+function mkOptions(arr, selectedVal) {
+  return arr.map(v => `<option value="${v}"${v===selectedVal?' selected':''}>${v}</option>`).join('');
+}
+
+function mkItemOptions(items, selectedNome) {
+  return items.map(it => `<option value="${it.nome}"${it.nome===selectedNome?' selected':''}>${it.nome}</option>`).join('');
+}
+
+function addRow(type, data) {
+  const id = ++rowId;
+  const tbody = document.getElementById(`body-${type}`);
+  let html = '';
+
+  if (type === 'cabo') {
+    const sel = data?.nome || CABO_TYPES[1];
+    const preco = data?.preco ?? (DEFAULT_PRICES.cabo[sel] || 0);
+    html = `<tr data-id="${id}" data-type="cabo">
+      <td><select class="r-nome" onchange="onCaboType(this)">${mkOptions(CABO_TYPES, sel)}</select></td>
+      <td><input type="text" class="r-desc" placeholder="Andar / setor" value="${data?.desc||''}" /></td>
+      <td><input type="number" class="r-qty" min="0" step="1" value="${data?.qty||0}" oninput="recalc()" /></td>
+      <td><input type="number" class="r-price" min="0" step="0.01" value="${preco}" oninput="recalc()" /></td>
+      <td class="col-subtotal r-sub">R$ 0,00</td>
+      <td class="no-print"><button class="btn-remove" onclick="removeRow(this)" title="Remover"><i class="bi bi-x-lg"></i></button></td>
+    </tr>`;
+  } else if (type === 'ponto') {
+    const nome = data?.nome || PONTO_ITEMS[0].nome;
+    const preco = data?.preco ?? (PONTO_ITEMS.find(i=>i.nome===nome)?.preco || 0);
+    html = `<tr data-id="${id}" data-type="ponto">
+      <td><select class="r-nome" onchange="onSelectItem(this,'ponto')">${mkItemOptions(PONTO_ITEMS, nome)}</select></td>
+      <td><input type="text" class="r-desc" placeholder="Categoria / padrão" value="${data?.desc||''}" /></td>
+      <td><input type="number" class="r-qty" min="0" step="1" value="${data?.qty||0}" oninput="recalc()" /></td>
+      <td><input type="number" class="r-price" min="0" step="0.01" value="${preco}" oninput="recalc()" /></td>
+      <td class="col-subtotal r-sub">R$ 0,00</td>
+      <td class="no-print"><button class="btn-remove" onclick="removeRow(this)" title="Remover"><i class="bi bi-x-lg"></i></button></td>
+    </tr>`;
+  } else if (type === 'infra') {
+    const nome = data?.nome || INFRA_ITEMS[0].nome;
+    const preco = data?.preco ?? (INFRA_ITEMS.find(i=>i.nome===nome)?.preco || 0);
+    html = `<tr data-id="${id}" data-type="infra">
+      <td><select class="r-nome" onchange="onSelectItem(this,'infra')">${mkItemOptions(INFRA_ITEMS, nome)}</select></td>
+      <td><input type="text" class="r-desc" placeholder="Marca / modelo" value="${data?.desc||''}" /></td>
+      <td><input type="number" class="r-qty" min="0" step="1" value="${data?.qty||0}" oninput="recalc()" /></td>
+      <td><input type="number" class="r-price" min="0" step="0.01" value="${preco}" oninput="recalc()" /></td>
+      <td class="col-subtotal r-sub">R$ 0,00</td>
+      <td class="no-print"><button class="btn-remove" onclick="removeRow(this)" title="Remover"><i class="bi bi-x-lg"></i></button></td>
+    </tr>`;
+  } else if (type === 'mat') {
+    const nome = data?.nome || MAT_ITEMS[0].nome;
+    const item = MAT_ITEMS.find(i=>i.nome===nome) || MAT_ITEMS[0];
+    const preco = data?.preco ?? item.preco;
+    const unid  = data?.unid  ?? item.unid;
+    html = `<tr data-id="${id}" data-type="mat">
+      <td><select class="r-nome" onchange="onSelectMat(this)">${mkItemOptions(MAT_ITEMS, nome)}</select></td>
+      <td><input type="text" class="r-desc" placeholder="Detalhes" value="${data?.desc||''}" /></td>
+      <td><input type="number" class="r-qty" min="0" step="1" value="${data?.qty||0}" oninput="recalc()" /></td>
+      <td><input type="text" class="r-unid" value="${unid}" style="max-width:70px" /></td>
+      <td><input type="number" class="r-price" min="0" step="0.01" value="${preco}" oninput="recalc()" /></td>
+      <td class="col-subtotal r-sub">R$ 0,00</td>
+      <td class="no-print"><button class="btn-remove" onclick="removeRow(this)" title="Remover"><i class="bi bi-x-lg"></i></button></td>
+    </tr>`;
+  } else if (type === 'mdo') {
+    const nome = data?.nome || MDO_ITEMS[0].nome;
+    const mitem = MDO_ITEMS.find(i=>i.nome===nome) || MDO_ITEMS[0];
+    const preco = data?.preco ?? mitem.preco;
+    const unid  = data?.unid  ?? mitem.unid;
+    html = `<tr data-id="${id}" data-type="mdo">
+      <td><select class="r-nome" onchange="onSelectMdo(this)">${mkItemOptions(MDO_ITEMS, nome)}</select></td>
+      <td><input type="text" class="r-desc" placeholder="Detalhes / local" value="${data?.desc||''}" /></td>
+      <td><input type="number" class="r-qty" min="0" step="0.5" value="${data?.qty||0}" oninput="recalc()" /></td>
+      <td><input type="text" class="r-unid" value="${unid}" style="max-width:70px" /></td>
+      <td><input type="number" class="r-price" min="0" step="0.01" value="${preco}" oninput="recalc()" /></td>
+      <td class="col-subtotal r-sub">R$ 0,00</td>
+      <td class="no-print"><button class="btn-remove" onclick="removeRow(this)" title="Remover"><i class="bi bi-x-lg"></i></button></td>
+    </tr>`;
+  }
+
+  tbody.insertAdjacentHTML('beforeend', html);
+  recalc();
+}
+
+function removeRow(btn) {
+  btn.closest('tr').remove();
+  recalc();
+}
+
+/* ── Type-change handlers ── */
+function onCaboType(sel) {
+  const row = sel.closest('tr');
+  const priceInput = row.querySelector('.r-price');
+  const p = DEFAULT_PRICES.cabo[sel.value];
+  if (p !== undefined) priceInput.value = p;
+  recalc();
+}
+
+function onSelectItem(sel, type) {
+  const row = sel.closest('tr');
+  const nome = sel.value;
+  const lookup = type === 'ponto' ? PONTO_ITEMS : INFRA_ITEMS;
+  const item = lookup.find(i => i.nome === nome);
+  if (item) row.querySelector('.r-price').value = item.preco;
+  recalc();
+}
+
+function onSelectMat(sel) {
+  const row = sel.closest('tr');
+  const item = MAT_ITEMS.find(i => i.nome === sel.value);
+  if (item) { row.querySelector('.r-price').value = item.preco; row.querySelector('.r-unid').value = item.unid; }
+  recalc();
+}
+
+function onSelectMdo(sel) {
+  const row = sel.closest('tr');
+  const item = MDO_ITEMS.find(i => i.nome === sel.value);
+  if (item) { row.querySelector('.r-price').value = item.preco; row.querySelector('.r-unid').value = item.unid; }
+  recalc();
+}
+
+/* ================================================================
+   CALCULATION
+================================================================ */
+const BRL = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+function sumSection(bodyId) {
+  let total = 0;
+  document.querySelectorAll(`#${bodyId} tr`).forEach(tr => {
+    const qty   = parseFloat(tr.querySelector('.r-qty')?.value) || 0;
+    const price = parseFloat(tr.querySelector('.r-price')?.value) || 0;
+    const sub   = qty * price;
+    total += sub;
+    const subEl = tr.querySelector('.r-sub');
+    if (subEl) subEl.textContent = BRL(sub);
+  });
+  return total;
+}
+
+function recalc() {
+  const cabo  = sumSection('body-cabo');
+  const ponto = sumSection('body-ponto');
+  const infra = sumSection('body-infra');
+  const mat   = sumSection('body-mat');
+  const mdo   = sumSection('body-mdo');
+
+  const subtotal = cabo + ponto + infra + mat + mdo;
+
+  const pctMargem  = parseFloat(document.getElementById('sl-margem').value) / 100;
+  const pctImposto = parseFloat(document.getElementById('sl-imposto').value) / 100;
+  const pctDesc    = parseFloat(document.getElementById('inp-desconto').value) / 100 || 0;
+
+  const margem  = subtotal * pctMargem;
+  const imposto = (subtotal + margem) * pctImposto;
+  const baseTotal = subtotal + margem + imposto;
+  const desconto  = baseTotal * pctDesc;
+  const total     = baseTotal - desconto;
+
+  document.getElementById('sum-cabo').textContent   = BRL(cabo);
+  document.getElementById('sum-ponto').textContent  = BRL(ponto);
+  document.getElementById('sum-infra').textContent  = BRL(infra);
+  document.getElementById('sum-mat').textContent    = BRL(mat);
+  document.getElementById('sum-mdo').textContent    = BRL(mdo);
+  document.getElementById('sum-subtotal').textContent = BRL(subtotal);
+  document.getElementById('sum-margem').textContent   = BRL(margem);
+  document.getElementById('sum-imposto').textContent  = BRL(imposto);
+  document.getElementById('sum-desconto').textContent = `- ${BRL(desconto)}`;
+  document.getElementById('sum-total').textContent    = BRL(total);
+
+  document.getElementById('pct-desconto').textContent = (pctDesc * 100).toFixed(1);
+}
+
+function onMargem(v) {
+  document.getElementById('lbl-margem').textContent   = v;
+  document.getElementById('badge-margem').textContent = v + '%';
+  document.getElementById('pct-margem').textContent   = v;
+  recalc();
+}
+
+function onImposto(v) {
+  document.getElementById('lbl-imposto').textContent   = v;
+  document.getElementById('badge-imposto').textContent = v + '%';
+  document.getElementById('pct-imposto').textContent   = v;
+  recalc();
+}
+
+/* ================================================================
+   CLEAR / INIT
+================================================================ */
+function clearAll() {
+  if (!confirm('Deseja limpar todos os dados do orçamento?')) return;
+  ['body-cabo','body-ponto','body-infra','body-mat','body-mdo'].forEach(id => {
+    document.getElementById(id).innerHTML = '';
+  });
+  document.getElementById('proj-cliente').value   = '';
+  document.getElementById('proj-tecnico').value   = '';
+  document.getElementById('proj-descricao').value = '';
+  document.getElementById('proj-validade').value  = '30';
+  document.getElementById('sl-margem').value   = '20';
+  document.getElementById('sl-imposto').value  = '12';
+  document.getElementById('inp-desconto').value = '0';
+  document.getElementById('inp-obs').value = '';
+  onMargem(20); onImposto(12);
+  recalc();
+}
+
+function init() {
+  // Set today's date
+  document.getElementById('proj-data').value = new Date().toISOString().slice(0, 10);
+
+  // Pre-populate with a sample project
+  addRow('cabo',  { nome: 'Cat6 UTP',  desc: 'Rede de dados geral', qty: 500,  preco: 4.5 });
+  addRow('cabo',  { nome: 'Cat6A UTP', desc: 'Backbone interno',     qty: 100,  preco: 8.0 });
+
+  addRow('ponto', { nome: 'Tomada RJ45 Cat6 simples (keystone + placa)', desc: 'Cat6',    qty: 40, preco: 22 });
+  addRow('ponto', { nome: 'Keystone Cat6 (avulso)',                       desc: 'Cat6',    qty: 40, preco: 9  });
+  addRow('ponto', { nome: 'Conector RJ45 Cat6 (macho) — cx 100 un',      desc: '',        qty: 1,  preco: 65 });
+
+  addRow('infra', { nome: 'Patch Panel Cat6 24 portas',       desc: '',        qty: 2, preco: 190 });
+  addRow('infra', { nome: 'Rack 12U fechado',                  desc: '',        qty: 1, preco: 580 });
+  addRow('infra', { nome: 'Switch 24 portas Giga (gerenciável)', desc: '',     qty: 1, preco: 1200 });
+  addRow('infra', { nome: 'Organizador de cabos 1U horizontal', desc: '',      qty: 2, preco: 38  });
+
+  addRow('mat',   { nome: 'Calha plástica 40×25 mm (barra 2 m)',    desc: '', unid: 'barra', qty: 30, preco: 14 });
+  addRow('mat',   { nome: 'Abraçadeira nylon (pacote 100 un)',        desc: '', unid: 'pct',   qty: 3,  preco: 9  });
+  addRow('mat',   { nome: 'Rolo de etiqueta para cabos',              desc: '', unid: 'rolo',  qty: 1,  preco: 28 });
+  addRow('mat',   { nome: 'Patch cord Cat6 1,0 m',                    desc: 'patch panel→switch', unid: 'un', qty: 24, preco: 14 });
+
+  addRow('mdo',   { nome: 'Passagem de cabo em calha/sancas (por ponto)', desc: 'Andares 1–3', unid: 'ponto', qty: 30, preco: 60 });
+  addRow('mdo',   { nome: 'Terminação de tomada/keystone (por ponto)',    desc: '',             unid: 'ponto', qty: 40, preco: 20 });
+  addRow('mdo',   { nome: 'Certificação Cat6 (por link)',                  desc: '',             unid: 'link',  qty: 40, preco: 35 });
+  addRow('mdo',   { nome: 'Montagem e organização de rack',               desc: '',             unid: 'rack',  qty: 1,  preco: 350 });
+  addRow('mdo',   { nome: 'Projeto técnico / documentação',               desc: '',             unid: 'serv.', qty: 1,  preco: 800 });
+
+  recalc();
+}
+
+init();
+</script>
+</body>
+</html>
